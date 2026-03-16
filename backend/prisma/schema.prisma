@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Source {
+  id             String   @id
+  filename       String
+  subject        String?
+  topic          String?
+  upload_date    DateTime @default(now())
+  processing_ms  Int      @default(0)
+  total_chunks   Int      @default(0)
+
+  chunks         Chunk[]
+  questions      Question[]
+}
+
+model Chunk {
+  id        String @id
+  source_id String
+  text      String
+  index     Int
+
+  source    Source @relation(fields: [source_id], references: [id], onDelete: Cascade)
+}
+
+model Question {
+  id              String   @id
+  source_id       String?
+  source_chunk_id String?
+  topic           String
+  subject         String
+  difficulty      String
+  question_text   String
+  options         String
+  correct_answer  String
+  explanation     String?
+  created_at      DateTime @default(now())
+
+  source          Source?  @relation(fields: [source_id], references: [id], onDelete: Cascade)
+}
+
+model StudentProfile {
+  student_id            String   @id
+  recommended_difficulty String
+  total_questions_answered Int   @default(0)
+  correct_answers        Int     @default(0)
+  last_activity         DateTime @default(now())
+}
